@@ -22,10 +22,10 @@ mkdir -p ~/.config/herdr ~/.claude ~/.local/bin
 packages=(*/)
 stow -v "${packages[@]%/}"
 
-# Karabiner only notices a newly symlinked config dir after a restart
-if pgrep -q Karabiner-Console-User-Server; then
-  launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server"
-fi
+# Karabiner only notices a newly symlinked config dir after a restart. The service label
+# carries a suffix that changes between releases (-rev2, -v3), so look it up.
+karabiner=$(launchctl list | grep -oE 'org\.pqrs\.service\.agent\.Karabiner-Console-User-Server[^[:space:]]*' | head -1 || true)
+[[ -z $karabiner ]] || launchctl kickstart -k "gui/$(id -u)/$karabiner"
 
 herdr integration install claude
 herdr integration install codex

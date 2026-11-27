@@ -20,8 +20,16 @@ command -v zoxide >/dev/null && eval "$(zoxide init zsh)"  # z <dir>; also feeds
 alias lz="lazygit"
 alias venv="source venv/bin/activate"
 alias ghostty-theme="~/.config/ghostty/set-theme.sh"
-# Restart Karabiner when keys drop or stick (e.g. after sleep it stops grabbing a keyboard)
-alias fix-keys='for s in Karabiner-Core-Service-rev2 Karabiner-Console-User-Server; do launchctl kickstart -k gui/$(id -u)/org.pqrs.service.agent.$s; done'
+# Restart Karabiner when keys drop or stick (e.g. after sleep it stops grabbing a keyboard).
+# Its service labels carry a suffix that changes between releases (-rev2, -v3), so look them up.
+# If keys die right after a Karabiner update, this won't help: approve its new daemon in
+# System Settings → General → Login Items & Extensions.
+fix-keys() {
+  local s
+  for s in $(launchctl list | grep -oE 'org\.pqrs\.service\.agent\.Karabiner-(Core-Service|Console-User-Server)[^[:space:]]*'); do
+    launchctl kickstart -k "gui/$(id -u)/$s"
+  done
+}
 
 # API keys and tokens (untracked, never in this repo)
 [[ -f ~/.zshrc.secrets ]] && source ~/.zshrc.secrets
