@@ -16,6 +16,8 @@ p10k=~/.oh-my-zsh/custom/themes/powerlevel10k
 # stay a real directory. Creating it first stops stow from folding it into a link.
 # Same for ~/.claude (sessions, history) and ~/.local/bin (other tools install there).
 mkdir -p ~/.config/herdr ~/.claude ~/.local/bin
+# The Herdr app keeps state and generated files in every folder of its home, down to each mod
+(cd herdr-app && find .config -type d -exec mkdir -p "$HOME/{}" \;)
 
 packages=(*/)
 stow -v "${packages[@]%/}"

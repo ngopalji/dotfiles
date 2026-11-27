@@ -1,0 +1,1 @@
+{ "place": "none", "title": "Side chat", "overlay": { "kind": "popup", "at": "top", "offset": 40, "width": 240, "height": 40 } }

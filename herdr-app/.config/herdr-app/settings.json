@@ -1,0 +1,11 @@
+{
+  "zoom": 1,
+  "sounds": {
+    "enabled": true
+  },
+  "font": "JetBrainsMono Nerd Font",
+  "font_size": 13,
+  "font_ligatures": false,
+  "minimum_contrast": 1,
+  "appearance": "dark"
+}
