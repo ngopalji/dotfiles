@@ -44,7 +44,7 @@ hs.hotkey.bind({ "ctrl", "alt" }, "l", function() focusWindowOnScreen(2) end)
 local hyper = { "ctrl", "alt", "shift", "cmd" }
 local appKeys = {
     g = "com.mitchellh.ghostty",
-    a = "com.google.Chrome",
+    a = "company.thebrowser.dia",
     s = "com.tinyspeck.slackmacgap",
     c = "com.anthropic.claudefordesktop",
     x = "com.openai.codex",          -- ChatGPT
