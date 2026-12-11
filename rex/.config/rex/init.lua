@@ -7,10 +7,6 @@ rex.bind("ctrl+s>ctrl+s", "pane.send_key", { key = "ctrl+s" })
 rex.bind("ctrl+s>r", "client.config.reload")
 rex.bind("ctrl+s>shift+\\", "pane.split", { direction = "right" })
 rex.bind("ctrl+s>-", "pane.split", { direction = "down" })
-rex.bind("ctrl+s>h", "pane.resize", { amount = 5, direction = "left" })
-rex.bind("ctrl+s>j", "pane.resize", { amount = 5, direction = "down" })
-rex.bind("ctrl+s>k", "pane.resize", { amount = 5, direction = "up" })
-rex.bind("ctrl+s>l", "pane.resize", { amount = 5, direction = "right" })
 rex.bind("ctrl+s>m", "pane.zoom")
 
 -- tmux `bind -r`: repeat mode, entered with ctrl+s then ctrl+r
@@ -49,8 +45,8 @@ rex.bind("resize/right", "pane.resize", { direction = "right" })
 rex.bind("shift+enter", "pane.send_key", { key = "ctrl+j" })
 
 -- Sidebar mode, entered with ctrl+s then o. j/k walk the tabs, h/l walk the
--- sessions, u marks the tab unread, o shows or hides the sidebar, / jumps to
--- the tab filter.
+-- sessions, 1-9 jump to a tab, u marks the tab unread, o shows or hides the
+-- sidebar, / jumps to the tab filter.
 rex.mode("sidebar", { exclusive = true })
 rex.bind("ctrl+s>o", "client.mode.enter", { name = "sidebar" })
 rex.bind("sidebar/enter", "client.mode.exit")
@@ -61,6 +57,9 @@ rex.bind("sidebar/h", "session.previous")
 rex.bind("sidebar/l", "session.next")
 rex.bind("sidebar/o", "client.sidebar.toggle")
 rex.bind("sidebar/u", "client.tab.unread", { unread = true })
+for i = 1, 9 do
+  rex.bind("sidebar/" .. i, "client.tab.goto", { index = i })
+end
 rex.action {
   name = "sidebar_filter",
   title = "Leave Sidebar Mode and Filter Tabs",
@@ -70,3 +69,28 @@ rex.action {
   end,
 }
 rex.bind("sidebar//", "sidebar_filter")
+
+-- New named session: ctrl+s n asks for a name, creates the session and switches to it
+rex.action{
+  name  = "new_named_session",
+  title = "New Session with Name…",
+  run   = function(ctx, args)
+    local name = rex.ui.input{
+      title       = "New session",
+      placeholder = "Session name",
+      confirm     = "Create session",
+    }
+    if name == nil then return end
+    name = name:match("^%s*(.-)%s*$")
+    local params = {
+      initial_windows = {
+        { layout = { block = { flavor = "com.superlogical.terminal.shell" } } },
+      },
+    }
+    if name ~= "" then params.label = name end
+    local s, err = rex.call("session.create", params)
+    if s == nil then error(err, 0) end
+    rex.client.queue("session.select", { session_id = s.session_id })
+  end,
+}
+rex.bind("ctrl+s>n", "new_named_session")
