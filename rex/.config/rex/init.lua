@@ -1,0 +1,72 @@
+-- Rex config, migrated from tmux, Herdr, Ghostty and iTerm2.
+
+-- Prefix ctrl+s (tmux and Herdr). ctrl+s twice sends ctrl+s to the program.
+rex.bind("ctrl+s>ctrl+s", "pane.send_key", { key = "ctrl+s" })
+
+-- tmux (~/.tmux.conf)
+rex.bind("ctrl+s>r", "client.config.reload")
+rex.bind("ctrl+s>shift+\\", "pane.split", { direction = "right" })
+rex.bind("ctrl+s>-", "pane.split", { direction = "down" })
+rex.bind("ctrl+s>h", "pane.resize", { amount = 5, direction = "left" })
+rex.bind("ctrl+s>j", "pane.resize", { amount = 5, direction = "down" })
+rex.bind("ctrl+s>k", "pane.resize", { amount = 5, direction = "up" })
+rex.bind("ctrl+s>l", "pane.resize", { amount = 5, direction = "right" })
+rex.bind("ctrl+s>m", "pane.zoom")
+
+-- tmux `bind -r`: repeat mode, entered with ctrl+s then ctrl+r
+rex.mode("repeat", { exclusive = true })
+rex.bind("ctrl+s>ctrl+r", "client.mode.enter", { name = "repeat" })
+rex.bind("repeat/enter", "client.mode.exit")
+rex.bind("repeat/escape", "client.mode.exit")
+rex.bind("repeat/h", "pane.resize", { amount = 5, direction = "left" })
+rex.bind("repeat/j", "pane.resize", { amount = 5, direction = "down" })
+rex.bind("repeat/k", "pane.resize", { amount = 5, direction = "up" })
+rex.bind("repeat/l", "pane.resize", { amount = 5, direction = "right" })
+rex.bind("repeat/m", "pane.zoom")
+
+-- Herdr (~/.config/herdr/config.toml)
+rex.bind("ctrl+h", "pane.focus", { direction = "left" })
+rex.bind("ctrl+j", "pane.focus", { direction = "down" })
+rex.bind("ctrl+k", "pane.focus", { direction = "up" })
+rex.bind("ctrl+l", "pane.focus", { direction = "right" })
+rex.bind("alt+h", "pane.resize", { direction = "left" })
+rex.bind("alt+j", "pane.resize", { direction = "down" })
+rex.bind("alt+k", "pane.resize", { direction = "up" })
+rex.bind("alt+l", "pane.resize", { direction = "right" })
+rex.bind("ctrl+s>g", "session.switch")
+
+-- Herdr resize mode, entered with ctrl+s then shift+r
+rex.mode("resize", { exclusive = true })
+rex.bind("resize/enter", "client.mode.exit")
+rex.bind("resize/escape", "client.mode.exit")
+rex.bind("ctrl+s>shift+r", "client.mode.enter", { name = "resize" })
+rex.bind("resize/left", "pane.resize", { direction = "left" })
+rex.bind("resize/down", "pane.resize", { direction = "down" })
+rex.bind("resize/up", "pane.resize", { direction = "up" })
+rex.bind("resize/right", "pane.resize", { direction = "right" })
+
+-- iTerm2 (GlobalKeyMap): shift+enter sends a newline
+rex.bind("shift+enter", "pane.send_key", { key = "ctrl+j" })
+
+-- Sidebar mode, entered with ctrl+s then o. j/k walk the tabs, h/l walk the
+-- sessions, u marks the tab unread, o shows or hides the sidebar, / jumps to
+-- the tab filter.
+rex.mode("sidebar", { exclusive = true })
+rex.bind("ctrl+s>o", "client.mode.enter", { name = "sidebar" })
+rex.bind("sidebar/enter", "client.mode.exit")
+rex.bind("sidebar/escape", "client.mode.exit")
+rex.bind("sidebar/j", "client.tab.next")
+rex.bind("sidebar/k", "client.tab.previous")
+rex.bind("sidebar/h", "session.previous")
+rex.bind("sidebar/l", "session.next")
+rex.bind("sidebar/o", "client.sidebar.toggle")
+rex.bind("sidebar/u", "client.tab.unread", { unread = true })
+rex.action {
+  name = "sidebar_filter",
+  title = "Leave Sidebar Mode and Filter Tabs",
+  run = function()
+    rex.client.queue("client.mode.exit")
+    rex.client.queue("client.sidebar.filter.focus")
+  end,
+}
+rex.bind("sidebar//", "sidebar_filter")

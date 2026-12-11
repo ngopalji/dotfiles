@@ -2,7 +2,7 @@
 
 My macOS configs, symlinked into place with [GNU Stow](https://www.gnu.org/software/stow/).
 
-nvim · tmux · karabiner · ghostty · hammerspoon · zsh · git · ideavim · herdr · herdr-app
+nvim · tmux · karabiner · ghostty · hammerspoon · zsh · git · ideavim · herdr · herdr-app · rex
 
 ## Install
 

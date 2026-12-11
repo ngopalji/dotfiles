@@ -14,8 +14,9 @@ p10k=~/.oh-my-zsh/custom/themes/powerlevel10k
 
 # herdr writes sockets/logs/sessions next to config.toml, so ~/.config/herdr must
 # stay a real directory. Creating it first stops stow from folding it into a link.
-# Same for ~/.claude (sessions, history) and ~/.local/bin (other tools install there).
-mkdir -p ~/.config/herdr ~/.claude ~/.local/bin
+# Same for ~/.claude (sessions, history), ~/.local/bin (other tools install there)
+# and ~/.config/rex (Rex keeps its own backups of init.lua there).
+mkdir -p ~/.config/herdr ~/.config/rex ~/.claude ~/.local/bin
 # The Herdr app keeps state and generated files in every folder of its home, down to each mod
 (cd herdr-app && find .config -type d -exec mkdir -p "$HOME/{}" \;)
 
