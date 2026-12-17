@@ -94,3 +94,30 @@ rex.action{
   end,
 }
 rex.bind("ctrl+s>n", "new_named_session")
+
+-- Type here, send there: ctrl+s i opens a box in the app (typing is local, so a slow
+-- link to the server doesn't lag), then pastes the text into the focused pane and presses Enter
+rex.action{
+  name  = "compose_send",
+  title = "Type Here, Send to Pane…",
+  run   = function(ctx, args)
+    local text = rex.ui.input{
+      title       = "Send to pane",
+      placeholder = "Type your message",
+      confirm     = "Send",
+    }
+    if text == nil or text == "" then return end
+    local target = {
+      session_id = (ctx and ctx.session_id) or rex.session_id,
+      block_id   = (ctx and ctx.block_id) or rex.block_id,
+    }
+    local function send(event)
+      local _, err = rex.call("block.event", { session_id = target.session_id, block_id = target.block_id, event = event })
+      if err then error(err, 0) end
+    end
+    send{ type = "paste", payload = { text = text } }
+    rex.sleep(0.2)
+    send{ type = "key", payload = { key = "enter" } }
+  end,
+}
+rex.bind("ctrl+s>i", "compose_send")
